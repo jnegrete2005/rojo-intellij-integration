@@ -18,7 +18,7 @@
                     canCloseContents="false"/>
 
         <!-- ── Rojo status bar widget ── -->
-        <statusBarWidgetFactory implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
+        <statusBarWidgetFactory id="RojoStatusWidget" implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
 
         <!-- ── Rojo run configuration type ── -->
         <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
