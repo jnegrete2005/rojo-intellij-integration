@@ -57,11 +57,11 @@ class RojoDownloadService(private val project: Project) {
 
                 when {
                     isMac -> {
-                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-macos-aarch64.zip"
+                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-7.6.1-macos-x86_64.zip"
                         expectedSha256 = "MAC_SHA_HERE"
                     }
                     isLinux -> {
-                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-linux.zip"
+                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-7.6.1-linux-x86_64.zip"
                         expectedSha256 = "LINUX_SHA_HERE"
                     }
                     else -> {
