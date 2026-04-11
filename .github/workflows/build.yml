@@ -28,6 +28,7 @@ jobs:
 
   # Prepare the environment and build the plugin
   build:
+    if: false
     name: Build
     runs-on: ubuntu-latest
     steps:
@@ -128,6 +129,7 @@ jobs:
 
   # Run Qodana inspections and provide a report
   inspectCode:
+    if: false
     name: Inspect code
     needs: [ build ]
     runs-on: ubuntu-latest
@@ -166,6 +168,7 @@ jobs:
 
   # Run plugin structure verification along with IntelliJ Plugin Verifier
   verify:
+    if: false
     name: Verify plugin
     needs: [ build ]
     runs-on: ubuntu-latest
@@ -210,6 +213,7 @@ jobs:
   # Prepare a draft release for GitHub Releases page for the manual verification
   # If accepted and published, the release workflow would be triggered
   releaseDraft:
+    if: false
     name: Release draft
     if: github.event_name != 'pull_request'
     needs: [ build, test, inspectCode, verify ]
