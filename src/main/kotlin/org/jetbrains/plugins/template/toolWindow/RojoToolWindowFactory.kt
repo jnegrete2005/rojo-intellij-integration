@@ -37,6 +37,12 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val buttonPanel = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
 
+            // Downloads, verifies, and installs the rojo binary to /usr/local/bin.
+            add(JButton("Install Rojo").apply {
+                alignmentX = Component.CENTER_ALIGNMENT
+                addActionListener { processManager.installRojo(consoleView) }
+            })
+
             // Runs `rojo init` to scaffold a new Rojo project.
             add(JButton("Initialize Project").apply {
                 alignmentX = Component.CENTER_ALIGNMENT
