@@ -1,6 +1,6 @@
 package com.github.jnegrete2005.rojointellijintegration.ui.toolWindow
 
-import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadManager
+import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoInitService
 import com.intellij.execution.filters.TextConsoleBuilderFactory
 import com.intellij.openapi.components.service
@@ -10,7 +10,7 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.content.ContentFactory
-import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadManager.*
+import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService.*
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
 import java.awt.BorderLayout
@@ -33,7 +33,7 @@ class RojoToolWindowFactory : ToolWindowFactory {
         // Project services from the core layer.
         val serverService = project.service<RojoServerService>()
         val initService = project.service<RojoInitService>()
-        val downloadManager = project.service<RojoDownloadManager>()
+        val downloadManager = project.service<RojoDownloadService>()
 
         // Shared console used to display stdout/stderr from Rojo commands.
         val consoleView = TextConsoleBuilderFactory.getInstance()
