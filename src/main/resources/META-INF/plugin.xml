@@ -1,44 +1,16 @@
-<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.jnegrete2005.rojointellijintegration</id>
     <name>rojo-intellij-integration</name>
     <vendor>jnegrete2005</vendor>
 
     <depends>com.intellij.modules.platform</depends>
-
-    <resource-bundle>messages.MyBundle</resource-bundle>
+    <depends>com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <!-- ── Template sample tool window (kept for reference) ── -->
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.MyToolWindowFactory"
-                    id="MyToolWindow"/>
-        <postStartupActivity implementation="org.jetbrains.plugins.template.startup.MyProjectActivity"/>
-
-        <!-- ── Rojo tool window ── -->
-        <!-- Docked to the right side of the IDE; provides Init / Start / Stop buttons
-             with an embedded console view for rojo process output. -->
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.RojoToolWindowFactory"
-                    id="Rojo"
-                    anchor="right"
-                    canCloseContents="false"/>
-
-        <!-- ── Rojo process manager service ── -->
-        <!-- Project-level service that owns GeneralCommandLine / OSProcessHandler
-             lifecycle for rojo CLI invocations. -->
-        <projectService
-                serviceImplementation="org.jetbrains.plugins.template.services.RojoProcessManager"/>
-
-        <!-- ── Rojo run configuration type ── -->
-        <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
-        <configurationType
-                implementation="org.jetbrains.plugins.template.run.RojoRunConfigurationType"/>
-
-        <!-- ── .luau file-type association ── -->
-        <!-- Associates the .luau (Luau scripting language used in Roblox) extension
-             with the plain-text file type so files open cleanly without an
-             "Unknown file type" warning.  Switch the name to "Lua" if a Lua
-             language plugin (e.g. EmmyLua) is installed and declared as a
-             dependency in gradle.properties. -->
         <fileType name="PLAIN_TEXT" extensions="luau"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="JavaScript">
+        <JsonSchema.ProviderFactory implementation="com.github.jnegrete2005.rojointellijintegration.editor.schema.RojoJsonSchemaProviderFactory"/>
     </extensions>
 </idea-plugin>
