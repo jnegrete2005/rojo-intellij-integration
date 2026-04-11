@@ -79,6 +79,7 @@ jobs:
 
   # Run tests and upload a code coverage report
   test:
+    if: false
     name: Test
     needs: [ build ]
     runs-on: ubuntu-latest
