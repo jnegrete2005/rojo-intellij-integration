@@ -150,6 +150,8 @@ class RojoProcessManager(private val project: Project) {
 
         val file = File(executablePath)
         if (file.exists() && !file.canExecute()) {
+            // Grant execute permission to all users (owner, group, others) so the
+            // binary is runnable regardless of which user account launched the IDE.
             if (file.setExecutable(true, /* ownerOnly = */ false)) {
                 thisLogger().info("RojoProcessManager: set +x on '$executablePath'")
             } else {
