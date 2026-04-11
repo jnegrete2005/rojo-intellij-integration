@@ -80,7 +80,23 @@ class RojoProcessManager(private val project: Project) {
      * @param consoleView receives all process output.
      */
     fun runRojoInit(consoleView: ConsoleView) {
-        executeRojoCommand(consoleView, "init")
+        // Get the root directory of whatever project the user has open
+        val basePath = project.basePath
+
+        if (basePath == null) {
+            consoleView.print("Error: Could not determine the project path.\n", ConsoleViewContentType.ERROR_OUTPUT)
+            return
+        }
+
+        // Check if default.project.json already exists in that folder
+        val configFile = File(basePath, "default.project.json")
+
+        if (configFile.exists()) {
+            consoleView.print("Skipping init: Rojo project already initialized (default.project.json found).\n", ConsoleViewContentType.SYSTEM_OUTPUT)
+        } else {
+            consoleView.print("Initializing new Rojo project...\n", ConsoleViewContentType.SYSTEM_OUTPUT)
+            executeRojoCommand(consoleView, "init")
+        }
     }
 
     /**
