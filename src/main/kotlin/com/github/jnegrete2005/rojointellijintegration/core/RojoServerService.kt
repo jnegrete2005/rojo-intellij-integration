@@ -22,6 +22,10 @@ class RojoServerService(private val project: Project) {
         serveProcessHandler = executeRojoCommand(consoleView, "serve")
     }
 
+    fun isRunning(): Boolean {
+        return serveProcessHandler?.isProcessTerminated == false
+    }
+
     fun stopRojoServe() {
         serveProcessHandler?.let { handler ->
             if (!handler.isProcessTerminated) {
