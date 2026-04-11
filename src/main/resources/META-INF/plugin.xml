@@ -8,6 +8,13 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="PLAIN_TEXT" extensions="luau"/>
+
+        <applicationService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsState" />
+
+        <applicationConfigurable parentId="tools"
+                                 instance="com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsConfigurable"
+                                 id="com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsConfigurable"
+                                 displayName="Rojo" />
     </extensions>
 
     <extensions defaultExtensionNs="JavaScript">
