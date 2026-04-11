@@ -9,7 +9,7 @@ import java.io.File
 
 @Service(Service.Level.PROJECT)
 class RojoInitService(private val project: Project) {
-    fun hasRojoExecutable(consoleView: ConsoleView): Boolean {
+    fun hasRojoExecutable(): Boolean {
         val executablePath = RojoDownloadService.getResolvedExecutablePath()
 
         // If the path is exactly "rojo", it means our custom install wasn't found,
@@ -27,17 +27,16 @@ class RojoInitService(private val project: Project) {
         return exists
     }
 
-    fun runRojoInit(consoleView: ConsoleView) {
-        val basePath = project.basePath
-
-        if (basePath == null) {
-            consoleView.print("Error: Could not determine the project path.\n", ConsoleViewContentType.ERROR_OUTPUT)
-            return
-        }
+    fun isProjectInitialized(): Boolean {
+        val basePath = project.basePath ?: return false
 
         val configFile = File(basePath, "default.project.json")
 
-        if (configFile.exists()) {
+        return configFile.exists()
+    }
+
+    fun runRojoInit(consoleView: ConsoleView) {
+        if (isProjectInitialized()) {
             consoleView.print("Skipping init: Rojo project already initialized.\n", ConsoleViewContentType.SYSTEM_OUTPUT)
         } else {
             consoleView.print("Initializing new Rojo project...\n", ConsoleViewContentType.SYSTEM_OUTPUT)
