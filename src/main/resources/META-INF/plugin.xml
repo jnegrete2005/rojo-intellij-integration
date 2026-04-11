@@ -12,21 +12,16 @@
         <!-- ── Rojo tool window ── -->
         <!-- Docked to the right side of the IDE; provides Init / Start / Stop buttons
              with an embedded console view for rojo process output. -->
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.RojoToolWindowFactory"
+        <toolWindow factoryClass="com.github.jnegrete2005.rojointellijintegration.ui.toolWindow.RojoToolWindowFactory"
                     id="Rojo"
                     anchor="right"
                     canCloseContents="false"/>
 
-        <!-- ── Rojo process manager service ── -->
-        <!-- Project-level service that owns GeneralCommandLine / OSProcessHandler
-             lifecycle for rojo CLI invocations. -->
-        <projectService
-                serviceImplementation="org.jetbrains.plugins.template.services.RojoProcessManager"/>
+        <!-- ── Rojo status bar widget ── -->
+        <statusBarWidgetFactory implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
 
         <!-- ── Rojo run configuration type ── -->
         <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
-        <configurationType
-                implementation="org.jetbrains.plugins.template.run.RojoRunConfigurationType"/>
 
         <!-- ── .luau file-type association ── -->
         <!-- Associates the .luau (Luau scripting language used in Roblox) extension
@@ -36,4 +31,19 @@
              dependency in gradle.properties. -->
         <fileType name="PLAIN_TEXT" extensions="luau"/>
     </extensions>
+
+    <actions>
+        <action id="Rojo.StartServer"
+                class="com.github.jnegrete2005.rojointellijintegration.ui.actions.StartRojoAction"
+                text="Start Rojo"
+                description="Start Rojo server for the current project">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <action id="Rojo.StopServer"
+                class="com.github.jnegrete2005.rojointellijintegration.ui.actions.StopRojoAction"
+                text="Stop Rojo"
+                description="Stop Rojo server for the current project">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>
