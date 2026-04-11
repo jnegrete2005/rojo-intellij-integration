@@ -50,8 +50,8 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
         fun refreshUiState() {
             // Pull current state from services and mirror it in the UI.
-            val installed = initService.hasRojoExecutable(consoleView)
-            val initialized = serverService.isProjectInitialized()
+            val installed = initService.hasRojoExecutable()
+            val initialized = initService.isProjectInitialized()
             val running = serverService.isRunning()
 
             statusLabel.text = "Rojo installed: $installed | Initialized: $initialized | Running: $running"
