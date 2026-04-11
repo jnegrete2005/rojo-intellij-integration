@@ -10,16 +10,15 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.content.ContentFactory
-import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService.*
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
-import fleet.util.channels.consumeEach
 import java.awt.BorderLayout
 import java.awt.Component
 import javax.swing.BoxLayout
 import javax.swing.JButton
 import javax.swing.JPanel
 import javax.swing.Timer
+import java.awt.FlowLayout
 
 
 /**
@@ -131,8 +130,13 @@ class RojoToolWindowFactory : ToolWindowFactory {
             add(stopButton)
         }
 
+        // Wrapper que centra horizontalmente todo el bloque de botones
+        val topCenteredPanel = JPanel(FlowLayout(FlowLayout.CENTER, 0, 8)).apply {
+            add(buttonPanel)
+        }
+
         val mainPanel = JPanel(BorderLayout()).apply {
-            add(buttonPanel, BorderLayout.NORTH)
+            add(topCenteredPanel, BorderLayout.NORTH)
             add(consoleView.component, BorderLayout.CENTER)
         }
 

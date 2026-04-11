@@ -26,11 +26,7 @@ class RojoDownloadService(private val project: Project) {
         /** Gets the target installation path based on the user's OS. */
         fun getDefaultInstallPath(): String {
             val userHome = System.getProperty("user.home")
-            return if (SystemInfo.isMac) {
-                "/usr/local/bin/rojo"
-            } else {
-                "$userHome/.local/bin/rojo"
-            }
+            return "$userHome/.local/bin/rojo"
         }
 
         /** Checks if our custom install exists; if not, falls back to the system PATH. */
