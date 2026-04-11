@@ -18,7 +18,7 @@ import java.net.http.HttpResponse
 import java.util.zip.ZipInputStream
 
 @Service(Service.Level.PROJECT)
-class RojoInstallService(private val project: Project) {
+class RojoDownloadManager(private val project: Project) {
 
     companion object {
         private const val ROJO_BINARY_NAME = "rojo"
