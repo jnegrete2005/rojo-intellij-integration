@@ -41,7 +41,7 @@ class RojoServerService(private val project: Project) {
 
         return try {
             // Reaches over to the InstallService to grab the correct path
-            val commandLine = GeneralCommandLine(RojoInstallService.getResolvedExecutablePath(), *args)
+            val commandLine = GeneralCommandLine(RojoDownloadService.getResolvedExecutablePath(), *args)
                 .withWorkDirectory(workingDir)
                 .withCharset(StandardCharsets.UTF_8)
 

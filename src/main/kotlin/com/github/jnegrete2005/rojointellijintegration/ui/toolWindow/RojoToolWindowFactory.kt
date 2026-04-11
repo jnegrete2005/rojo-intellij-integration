@@ -13,6 +13,7 @@ import com.intellij.ui.content.ContentFactory
 import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService.*
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
+import fleet.util.channels.consumeEach
 import java.awt.BorderLayout
 import java.awt.Component
 import javax.swing.BoxLayout
@@ -49,7 +50,7 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
         fun refreshUiState() {
             // Pull current state from services and mirror it in the UI.
-            val installed = initService.hasRojoExecutable()
+            val installed = initService.hasRojoExecutable(consoleView)
             val initialized = serverService.isProjectInitialized()
             val running = serverService.isRunning()
 
