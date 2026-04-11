@@ -4,10 +4,28 @@ import com.intellij.execution.ui.ConsoleView
 import com.intellij.execution.ui.ConsoleViewContentType
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.project.Project
+import com.intellij.execution.configurations.PathEnvironmentVariableUtil
 import java.io.File
 
 @Service(Service.Level.PROJECT)
 class RojoInitService(private val project: Project) {
+    fun hasRojoExecutable(consoleView: ConsoleView): Boolean {
+        val executablePath = RojoDownloadService.getResolvedExecutablePath()
+
+        // If the path is exactly "rojo", it means our custom install wasn't found,
+        // so we need to check if the user actually has it installed globally in their system PATH.
+        if (executablePath == "rojo") {
+            val fileInPath = PathEnvironmentVariableUtil.findInPath("rojo")
+
+            return fileInPath != null && fileInPath.canExecute()
+        }
+
+        // If it's a full custom path (e.g., ~/.local/bin/rojo), verify the file exists and is executable.
+        val file = File(executablePath)
+        val exists = file.exists() && file.canExecute()
+
+        return exists
+    }
 
     fun runRojoInit(consoleView: ConsoleView) {
         val basePath = project.basePath
