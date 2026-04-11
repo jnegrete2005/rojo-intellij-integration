@@ -1,6 +1,6 @@
 package com.github.jnegrete2005.rojointellijintegration.settings
 
-import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadManager
+import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService
 import com.intellij.openapi.options.Configurable
 import javax.swing.JComponent
 
@@ -37,7 +37,7 @@ class RojoSettingsConfigurable : Configurable {
         // 2. Cargamos la ruta
         if (settings.customExecutablePath.isBlank()) {
             // Si está vacío, mostramos la ruta por defecto para que el usuario la vea
-            mySettingsComponent!!.customExecutablePath = com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadManager.getDefaultInstallPath()
+            mySettingsComponent!!.customExecutablePath = com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService.getDefaultInstallPath()
         } else {
             mySettingsComponent!!.customExecutablePath = settings.customExecutablePath
         }

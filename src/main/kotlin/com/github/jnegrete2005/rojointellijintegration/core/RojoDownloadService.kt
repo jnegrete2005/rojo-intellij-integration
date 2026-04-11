@@ -1,4 +1,5 @@
 package com.github.jnegrete2005.rojointellijintegration.core
+
 import com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsState
 import com.intellij.execution.ui.ConsoleView
 import com.intellij.execution.ui.ConsoleViewContentType
@@ -18,18 +19,20 @@ import java.net.http.HttpResponse
 import java.util.zip.ZipInputStream
 
 @Service(Service.Level.PROJECT)
-class RojoDownloadManager(private val project: Project) {
+class RojoDownloadService(private val project: Project) {
 
     companion object {
-        private const val ROJO_BINARY_NAME = "rojo"
+        // 1. Detectamos el SO para saber si buscar "rojo.exe" o "rojo"
+        private val ROJO_BINARY_NAME: String
+            get() = if (SystemInfo.isWindows) "rojo.exe" else "rojo"
 
         /** Gets the target installation path based on the user's OS. */
         fun getDefaultInstallPath(): String {
             val userHome = System.getProperty("user.home")
             return if (SystemInfo.isMac) {
-                "/usr/local/bin/rojo"
+                "/usr/local/bin/$ROJO_BINARY_NAME"
             } else {
-                "$userHome/.local/bin/rojo"
+                "$userHome/.local/bin/$ROJO_BINARY_NAME"
             }
         }
 
@@ -52,6 +55,12 @@ class RojoDownloadManager(private val project: Project) {
             // 4. Último recurso: intentar usar el PATH global del sistema (Windows/Mac)
             return "rojo"
         }
+
+        /** Comprueba si el ejecutable de Rojo realmente existe y está listo para usarse */
+        fun hasRojoExecutable(): Boolean {
+            val path = getResolvedExecutablePath()
+            return path == "rojo" || File(path).exists()
+        }
     }
 
     fun installRojo(consoleView: ConsoleView) {
@@ -61,6 +70,7 @@ class RojoDownloadManager(private val project: Project) {
 
                 val isMac = SystemInfo.isMac
                 val isLinux = SystemInfo.isLinux && !SystemInfo.isAarch64
+                val isWindows = SystemInfo.isWindows // Detectamos Windows
 
                 val downloadUrl: String
                 val expectedSha256: String
@@ -68,12 +78,16 @@ class RojoDownloadManager(private val project: Project) {
 
                 when {
                     isMac -> {
-                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-macos-aarch64.zip"
+                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-7.6.1-macos-x86_64.zip"
                         expectedSha256 = "MAC_SHA_HERE"
                     }
                     isLinux -> {
-                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-linux.zip"
+                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-7.6.1-linux-x86_64.zip"
                         expectedSha256 = "LINUX_SHA_HERE"
+                    }
+                    isWindows -> { // URL para descargar en Windows
+                        downloadUrl = "https://github.com/rojo-rbx/rojo/releases/download/v7.6.1/rojo-7.6.1-windows-x86_64.zip"
+                        expectedSha256 = "WINDOWS_SHA_HERE"
                     }
                     else -> {
                         consoleView.print("Rojo: Unsupported operating system.\n", ConsoleViewContentType.ERROR_OUTPUT)

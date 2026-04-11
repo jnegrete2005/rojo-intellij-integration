@@ -22,6 +22,10 @@ class RojoServerService(private val project: Project) {
         serveProcessHandler = executeRojoCommand(consoleView, "serve")
     }
 
+    fun isRunning(): Boolean {
+        return serveProcessHandler?.isProcessTerminated == false
+    }
+
     fun stopRojoServe() {
         serveProcessHandler?.let { handler ->
             if (!handler.isProcessTerminated) {
@@ -41,7 +45,7 @@ class RojoServerService(private val project: Project) {
 
         return try {
             // Reaches over to the InstallService to grab the correct path
-            val commandLine = GeneralCommandLine(RojoDownloadManager.getResolvedExecutablePath(), *args)
+            val commandLine = GeneralCommandLine(RojoDownloadService.getResolvedExecutablePath(), *args)
                 .withWorkDirectory(workingDir)
                 .withCharset(StandardCharsets.UTF_8)
 
