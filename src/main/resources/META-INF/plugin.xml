@@ -9,11 +9,6 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <!-- ── Template sample tool window (kept for reference) ── -->
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.MyToolWindowFactory"
-                    id="MyToolWindow"/>
-        <postStartupActivity implementation="org.jetbrains.plugins.template.startup.MyProjectActivity"/>
-
         <!-- ── Rojo tool window ── -->
         <!-- Docked to the right side of the IDE; provides Init / Start / Stop buttons
              with an embedded console view for rojo process output. -->
