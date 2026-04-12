@@ -4,6 +4,7 @@ import com.intellij.execution.configurations.PathEnvironmentVariableUtil
 import com.intellij.execution.ui.ConsoleView
 import com.intellij.execution.ui.ConsoleViewContentType
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import java.io.File
 
@@ -11,8 +12,7 @@ import java.io.File
 class RojoInitService(private val project: Project) {
 
     fun hasRojoExecutable(): Boolean {
-        val executable = ExecutableService.getResolvedExecutablePath()
-        val executablePath = RojoDownloadService.getResolvedExecutablePath()
+        val executablePath = project.service<ExecutableService>().getResolvedExecutablePath()
 
         if (executablePath == "rojo") {
             val fileInPath = PathEnvironmentVariableUtil.findInPath("rojo")
