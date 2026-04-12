@@ -6,8 +6,9 @@
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.json</depends>
 
-    <extensions defaultExtensionNs="com.intellij">
 
+    <extensions defaultExtensionNs="com.intellij">
+        <moduleBuilder builderClass="com.github.jnegrete2005.rojointellijintegration.core.RojoModuleBuilder"/>
         <projectService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.core.RojoTemplateService"/>
         <projectService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.core.RojoInitService"/>
         <fileType name="PLAIN_TEXT" extensions="luau"/>
@@ -27,7 +28,7 @@
                     canCloseContents="false"/>
 
         <!-- ── Rojo status bar widget ── -->
-        <statusBarWidgetFactory implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
+        <statusBarWidgetFactory id="rojoStatusBarWidget" implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
 
         <!-- ── Rojo run configuration type ── -->
         <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
