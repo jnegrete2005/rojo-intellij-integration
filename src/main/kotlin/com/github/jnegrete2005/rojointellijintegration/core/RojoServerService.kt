@@ -7,6 +7,7 @@ import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.ui.ConsoleView
 import com.intellij.execution.ui.ConsoleViewContentType
 import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import java.io.File
@@ -46,8 +47,8 @@ class RojoServerService(private val project: Project) {
         }
 
         return try {
-            // Reaches over to the InstallService to grab the correct path
-            val commandLine = GeneralCommandLine(RojoDownloadService.getResolvedExecutablePath(), *args)
+            // Reaches over to the ExecutableService to grab the correct path (respects custom binary setting)
+            val commandLine = GeneralCommandLine(project.service<ExecutableService>().getResolvedExecutablePath(), *args)
                 .withWorkDirectory(workingDir)
                 .withCharset(StandardCharsets.UTF_8)
 
