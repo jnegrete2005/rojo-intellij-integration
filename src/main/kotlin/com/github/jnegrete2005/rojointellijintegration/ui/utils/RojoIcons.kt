@@ -5,5 +5,5 @@ import javax.swing.Icon
 
 object RojoIcons {
     @JvmField
-    val ProjectIcon: Icon = IconLoader.getIcon("/iconos_nuevos/icon-32.png", RojoIcons::class.java)
+    val R: Icon = IconLoader.getIcon("/images/icon-32.png", RojoIcons::class.java)
 }
