@@ -2,12 +2,15 @@ package com.github.jnegrete2005.rojointellijintegration.ui.statusbar
 
 import com.github.jnegrete2005.rojointellijintegration.core.RojoInitService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
+import com.intellij.icons.AllIcons
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.CustomStatusBarWidget
 import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
 import com.intellij.openapi.wm.StatusBarWidgetFactory
+import com.intellij.ui.SimpleColoredComponent
+import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBLabel
 import javax.swing.JComponent
 import javax.swing.Timer
@@ -42,10 +45,12 @@ class RojoWidgetFactory : StatusBarWidgetFactory {
         private val initService = project.service<RojoInitService>()
         private val serverService = project.service<RojoServerService>()
         private val model = RojoWidget()
-        private val label = JBLabel()
+        private val label = SimpleColoredComponent()
         private val refreshTimer = Timer(1500) { refreshStatus() }
 
         init {
+            label.isOpaque = false
+            label.background = null
             label.toolTipText = "Rojo status for project: ${project.name}"
             refreshStatus()
         }
@@ -65,14 +70,26 @@ class RojoWidgetFactory : StatusBarWidgetFactory {
         private fun refreshStatus() {
             val installed = initService.hasRojoExecutable()
             val running = serverService.isRunning()
-            val message = when {
-                running -> "Rojo: Running"
-                installed -> "Rojo: Ready"
-                else -> "Rojo: Not Installed"
-            }
 
-            model.setRuntimeStatus(installed = installed, running = running, message = message)
-            label.text = model.getStatusText()
+            label.clear()
+
+            when {
+                running -> {
+                    label.append("Rojo: Running", SimpleTextAttributes.REGULAR_ATTRIBUTES)
+                    label.icon = AllIcons.Actions.Execute
+                    label.toolTipText = "Rojo is running"
+                }
+                installed -> {
+                    label.append("Rojo: Ready", SimpleTextAttributes.REGULAR_ATTRIBUTES)
+                    label.icon = AllIcons.General.InspectionsOK
+                    label.toolTipText = "Rojo is installed and ready"
+                }
+                else -> {
+                    label.append("Rojo: Not Installed", SimpleTextAttributes.REGULAR_ATTRIBUTES)
+                    label.icon = AllIcons.General.Warning
+                    label.toolTipText = "Rojo is not installed"
+                }
+            }
         }
     }
 }
