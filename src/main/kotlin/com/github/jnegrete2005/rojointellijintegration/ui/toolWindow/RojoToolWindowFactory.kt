@@ -40,12 +40,21 @@ class RojoToolWindowFactory : ToolWindowFactory {
             .createBuilder(project)
             .console
 
-        val statusLabel = JBLabel()
+        val statusLabel = JBLabel().apply { //TODO: Modificar Status Label
+            alignmentX = Component.LEFT_ALIGNMENT
+        }
 
-        val installButton = JButton("Install Rojo")
-        val initButton = JButton("Initialize Project")
-        val startButton = JButton("Start Server")
-        val stopButton = JButton("Stop Server")
+        fun createUniformButton(text: String): JButton {
+            return JButton(text).apply {
+                alignmentX = Component.CENTER_ALIGNMENT
+                maximumSize = java.awt.Dimension(Int.MAX_VALUE, preferredSize.height)
+            }
+        }
+
+        val installButton = createUniformButton("Install Rojo")
+        val initButton = createUniformButton("Initialize Project")
+        val startButton = createUniformButton("Start Server")
+        val stopButton = createUniformButton("Stop Server")
 
         fun refreshUiState() {
             // Pull current state from services and mirror it in the UI.
@@ -57,7 +66,7 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
             // Enable/disable actions based on current state to avoid invalid flows.
             installButton.isEnabled = !installed
-            initButton.isEnabled = installed && !initialized
+            initButton.text = if (initialized) "Init / Repair Project" else ("Initialize Project")
             startButton.isEnabled = installed && !running
             stopButton.isEnabled = running
         }
