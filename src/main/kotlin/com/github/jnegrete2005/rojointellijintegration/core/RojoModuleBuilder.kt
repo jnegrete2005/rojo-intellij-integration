@@ -3,9 +3,8 @@ package com.github.jnegrete2005.rojointellijintegration.core
 import com.intellij.ide.util.projectWizard.ModuleBuilder
 import com.intellij.openapi.module.ModuleType
 import com.intellij.openapi.roots.ModifiableRootModel
-import com.intellij.icons.AllIcons
 import javax.swing.Icon
-
+import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoIcons
 // Heredamos de ModuleBuilder, la forma más nativa y estable de crear proyectos en IntelliJ
 class RojoModuleBuilder : ModuleBuilder() {
 
@@ -15,7 +14,7 @@ class RojoModuleBuilder : ModuleBuilder() {
     override fun getName(): String = "Rojo (Roblox)"
     override fun getPresentableName(): String = "Rojo (Roblox)"
     override fun getDescription(): String = "Genera un proyecto base de Roblox gestionado por Rojo."
-    override fun getNodeIcon(): Icon = AllIcons.Nodes.Plugin
+    override fun getNodeIcon(): Icon = RojoIcons.ProjectIcon
 
     // Le decimos a IntelliJ que use un módulo vacío (ideal para Lua/Roblox)
     override fun getModuleType(): ModuleType<*> {
