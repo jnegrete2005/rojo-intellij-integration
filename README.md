@@ -5,7 +5,7 @@
 > Rojo + Roblox integration for IntelliJ IDEA, so you can create, initialize, and run projects without leaving the IDE.
 
 ## Overview
-
+ We decided to create this plugin in response to several issues we found in github: https://github.com/rojo-rbx/rojo/issues/976
 `rojo-intellij-integration` adds a set of tools for working with Rojo-based Roblox projects directly from IntelliJ:
 
 - create a new **Rojo (Roblox)** project from the **New Project** wizard
