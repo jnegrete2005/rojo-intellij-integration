@@ -58,6 +58,11 @@
         </action>
     </actions>
 
+    <applicationListeners>
+        <listener class="com.github.jnegrete2005.rojointellijintegration.core.RojoProjectListener"
+                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
+    </applicationListeners>
+
     <extensions defaultExtensionNs="JavaScript">
         <JsonSchema.ProviderFactory implementation="com.github.jnegrete2005.rojointellijintegration.editor.schema.RojoJsonSchemaProviderFactory"/>
     </extensions>
