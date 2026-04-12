@@ -2,60 +2,129 @@ package com.github.jnegrete2005.rojointellijintegration.ui.toolWindow
 
 import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoInitService
+import com.github.jnegrete2005.rojointellijintegration.core.RojoProjectParser
+import com.github.jnegrete2005.rojointellijintegration.core.RojoNode
 import com.intellij.execution.filters.TextConsoleBuilderFactory
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
-import com.intellij.ui.components.JBLabel
 import com.intellij.ui.content.ContentFactory
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
 import com.intellij.icons.AllIcons
+import com.intellij.ui.ColoredTreeCellRenderer
 import com.intellij.ui.SimpleColoredComponent
 import com.intellij.ui.SimpleTextAttributes
-import com.jetbrains.rhizomedb.IndexQuery
+import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.treeStructure.Tree
 import java.awt.BorderLayout
 import java.awt.Component
-import javax.swing.BoxLayout
-import javax.swing.JButton
-import javax.swing.JPanel
-import javax.swing.Timer
 import java.awt.FlowLayout
-import javax.swing.Box
-import kotlin.jvm.java
+import javax.swing.*
+import javax.swing.tree.DefaultMutableTreeNode
+import javax.swing.tree.DefaultTreeModel
 
-
-/**
- * Main Rojo UI entrypoint shown as a Tool Window.
- *
- * This class only orchestrates UI behavior (buttons/status/prompt/notifications)
- * and delegates process/download logic to core services.
- */
 class RojoToolWindowFactory : ToolWindowFactory {
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
-        // Project services from the core layer.
         val serverService = project.service<RojoServerService>()
         val initService = project.service<RojoInitService>()
         val downloadManager = project.service<RojoDownloadService>()
 
-        // Shared console used to display stdout/stderr from Rojo commands.
         val consoleView = TextConsoleBuilderFactory.getInstance()
             .createBuilder(project)
             .console
 
-        val statusLabel = SimpleColoredComponent().apply {
-            alignmentX = Component.CENTER_ALIGNMENT
+        // --- PANEL 1: CONTROLES PRINCIPALES (Tu código original) ---
+        val mainPanel = createMainPanel(project, initService, serverService, downloadManager, consoleView)
+
+        // --- PANEL 2: MAPEO DE OBJETOS (NUEVO) ---
+        val mappingPanel = createMappingPanel(project)
+
+        // --- AÑADIR PESTAÑAS (TABS) ---
+        val contentFactory = ContentFactory.getInstance()
+
+        val controlsContent = contentFactory.createContent(mainPanel, "Controls", false)
+        val mappingContent = contentFactory.createContent(mappingPanel, "Object Mapping", false)
+
+        toolWindow.contentManager.addContent(controlsContent)
+        toolWindow.contentManager.addContent(mappingContent)
+    }
+
+    // --- NUEVO: LÓGICA DE LA PESTAÑA DE MAPEO ---
+    // --- NUEVO: LÓGICA DE LA PESTAÑA DE MAPEO ---
+    private fun createMappingPanel(project: Project): JPanel {
+        val panel = JPanel(BorderLayout())
+        val tree = Tree()
+        tree.isRootVisible = true
+
+        // ¡AQUÍ ESTÁ LA MAGIA! Llamamos a la clase externa que tiene todos los iconos nativos
+        tree.cellRenderer = RojoTreeCellRenderer()
+
+        val scrollPane = JBScrollPane(tree)
+
+        // Botón para refrescar el árbol si el usuario cambia el JSON
+        val refreshButton = JButton("Refresh Tree", AllIcons.Actions.Refresh)
+        refreshButton.addActionListener {
+            refreshTree(project, tree)
         }
+
+        val topPanel = JPanel(FlowLayout(FlowLayout.LEFT)).apply { add(refreshButton) }
+
+        panel.add(topPanel, BorderLayout.NORTH)
+        panel.add(scrollPane, BorderLayout.CENTER)
+
+        // Cargar el árbol por primera vez
+        refreshTree(project, tree)
+
+        return panel
+    }
+
+    // Función recursiva para convertir nuestro RojoNode en un nodo de Interfaz Gráfica
+    private fun buildSwingTree(rojoNode: RojoNode): DefaultMutableTreeNode {
+        val swingNode = DefaultMutableTreeNode(rojoNode)
+        for (child in rojoNode.children) {
+            swingNode.add(buildSwingTree(child))
+        }
+        return swingNode
+    }
+
+    private fun refreshTree(project: Project, tree: Tree) {
+        val parser = RojoProjectParser()
+        val rootNode = parser.parseProjectFile(project)
+
+        if (rootNode != null) {
+            val swingRoot = buildSwingTree(rootNode)
+            tree.model = DefaultTreeModel(swingRoot)
+
+            // Expandir el primer nivel por defecto
+            if (tree.rowCount > 0) {
+                tree.expandRow(0)
+            }
+        } else {
+            tree.model = DefaultTreeModel(DefaultMutableTreeNode("No default.project.json found or invalid JSON."))
+        }
+    }
+
+    // --- TU CÓDIGO ORIGINAL EMPAQUETADO EN UNA FUNCIÓN ---
+    private fun createMainPanel(
+        project: Project,
+        initService: RojoInitService,
+        serverService: RojoServerService,
+        downloadManager: RojoDownloadService,
+        consoleView: com.intellij.execution.ui.ConsoleView
+    ): JPanel {
+        val statusLabel = SimpleColoredComponent().apply { alignmentX = Component.CENTER_ALIGNMENT }
 
         fun createUniformButton(text: String): JButton {
             return JButton(text).apply {
                 alignmentX = Component.CENTER_ALIGNMENT
                 preferredSize = java.awt.Dimension(200, 32)
                 maximumSize = java.awt.Dimension(200, 32)
-                minimumSize = java.awt.Dimension(200, 32)            }
+                minimumSize = java.awt.Dimension(200, 32)
+            }
         }
 
         val installButton = createUniformButton("Install Rojo")
@@ -64,12 +133,10 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val stopButton = createUniformButton("Stop Server")
 
         fun refreshUiState() {
-            // Pull current state from services and mirror it in the UI.
             val installed = initService.hasRojoExecutable()
             val initialized = initService.isProjectInitialized()
             val running = serverService.isRunning()
 
-            // Before refreshing state, clear component to avoid repeated texts
             statusLabel.clear()
 
             when {
@@ -91,69 +158,48 @@ class RojoToolWindowFactory : ToolWindowFactory {
                 }
             }
 
-            //statusLabel.text = "Rojo installed: $installed | Initialized: $initialized | Running: $running"
-
-            // Enable/disable actions based on current state to avoid invalid flows.
             installButton.isEnabled = !installed
-            initButton.text = if (initialized) "Init / Repair Project" else ("Initialize Project")
+            initButton.text = if (initialized) "Init / Repair Project" else "Initialize Project"
             startButton.isEnabled = installed && !running && initialized
             stopButton.isEnabled = running
         }
 
-        // Keep the status label and button state in sync while background tasks run.
         val autoRefreshTimer = Timer(1500) { refreshUiState() }
 
         fun ensureInstalledWithPrompt(): Boolean {
             if (initService.hasRojoExecutable()) return true
-
-            // Ask for explicit consent before starting background installation.
             val result = Messages.showYesNoDialog(
-                project,
-                "Rojo is not installed. Do you want to install it now?",
-                "Install Rojo",
-                "Install",
-                "Cancel",
-                Messages.getQuestionIcon()
+                project, "Rojo is not installed. Do you want to install it now?", "Install Rojo",
+                "Install", "Cancel", Messages.getQuestionIcon()
             )
-
             if (result != Messages.YES) {
                 RojoNotifier.info(project, "Install Rojo", "Installation cancelled by user.")
                 return false
             }
-
-            // installRojo runs in background; caller must try the action again later.
             downloadManager.installRojo(consoleView)
             RojoNotifier.info(project, "Install Rojo", "Installation started. Try again when it finishes.")
             refreshUiState()
             return false
         }
 
-
-        // Install button explicitly starts background installer.
-        installButton.alignmentX = Component.CENTER_ALIGNMENT
         installButton.addActionListener {
             downloadManager.installRojo(consoleView)
             RojoNotifier.info(project, "Install Rojo", "Installation started.")
             refreshUiState()
         }
 
-        // Initialize project only when installation check passes.
-        initButton.alignmentX = Component.CENTER_ALIGNMENT
         initButton.addActionListener {
             if (!ensureInstalledWithPrompt()) return@addActionListener
             initService.runRojoInit(consoleView)
             refreshUiState()
         }
 
-        // Start/stop server controls Rojo sync process lifecycle.
-        startButton.alignmentX = Component.CENTER_ALIGNMENT
         startButton.addActionListener {
             if (!ensureInstalledWithPrompt()) return@addActionListener
             serverService.startRojoServe(consoleView)
             refreshUiState()
         }
 
-        stopButton.alignmentX = Component.CENTER_ALIGNMENT
         stopButton.addActionListener {
             serverService.stopRojoServe()
             refreshUiState()
@@ -167,9 +213,9 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val buttonPanel = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
             add(statusWrapper)
-            add(Box.createVerticalStrut(10)) // Space between status and first button
+            add(Box.createVerticalStrut(10))
             add(installButton)
-            add(Box.createVerticalStrut(6))  // Space between buttons
+            add(Box.createVerticalStrut(6))
             add(initButton)
             add(Box.createVerticalStrut(6))
             add(startButton)
@@ -177,24 +223,17 @@ class RojoToolWindowFactory : ToolWindowFactory {
             add(stopButton)
         }
 
-        // Wrapper que centra horizontalmente todo el bloque de botones
-        val topCenteredPanel = JPanel(FlowLayout(FlowLayout.CENTER, 0, 8)).apply {
-            add(buttonPanel)
-        }
+        val topCenteredPanel = JPanel(FlowLayout(FlowLayout.CENTER, 0, 8)).apply { add(buttonPanel) }
 
         val mainPanel = JPanel(BorderLayout()).apply {
             add(topCenteredPanel, BorderLayout.NORTH)
             add(consoleView.component, BorderLayout.CENTER)
         }
 
-        // Polling refresh keeps status in sync while background tasks/processes run.
         refreshUiState()
         autoRefreshTimer.start()
 
-        val content = ContentFactory.getInstance().createContent(mainPanel, null, false)
-        // Stop timer when content is disposed to avoid leaks.
-        content.setDisposer { autoRefreshTimer.stop() }
-        toolWindow.contentManager.addContent(content)
+        return mainPanel
     }
 
     override fun shouldBeAvailable(project: Project): Boolean = true
