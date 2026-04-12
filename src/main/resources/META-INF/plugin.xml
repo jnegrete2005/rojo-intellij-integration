@@ -30,7 +30,7 @@
         <!-- ── Rojo status bar widget ── -->
         <statusBarWidgetFactory id="rojoStatusBarWidget" implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
 
-        <!-- ── Rojo run configuration type ── -->
+        <!-- ──  run configuration type ── -->
         <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
 
         <!-- ── .luau file-type association ── -->
