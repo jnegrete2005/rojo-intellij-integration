@@ -17,9 +17,11 @@ class RojoServerService(private val project: Project) {
 
     private var serveProcessHandler: OSProcessHandler? = null
 
-    fun startRojoServe(consoleView: ConsoleView) {
+    fun startRojoServe(consoleView: ConsoleView): Boolean {
         stopRojoServe()
-        serveProcessHandler = executeRojoCommand(consoleView, "serve")
+        val handler = executeRojoCommand(consoleView, "serve") ?: return false
+        serveProcessHandler = handler
+        return true
     }
 
     fun isRunning(): Boolean {
