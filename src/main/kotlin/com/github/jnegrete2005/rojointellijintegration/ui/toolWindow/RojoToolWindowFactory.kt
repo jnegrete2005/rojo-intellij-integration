@@ -12,6 +12,10 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.content.ContentFactory
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
+import com.intellij.icons.AllIcons
+import com.intellij.ui.SimpleColoredComponent
+import com.intellij.ui.SimpleTextAttributes
+import com.jetbrains.rhizomedb.IndexQuery
 import java.awt.BorderLayout
 import java.awt.Component
 import javax.swing.BoxLayout
@@ -19,6 +23,8 @@ import javax.swing.JButton
 import javax.swing.JPanel
 import javax.swing.Timer
 import java.awt.FlowLayout
+import javax.swing.Box
+import kotlin.jvm.java
 
 
 /**
@@ -40,15 +46,16 @@ class RojoToolWindowFactory : ToolWindowFactory {
             .createBuilder(project)
             .console
 
-        val statusLabel = JBLabel().apply { //TODO: Modificar Status Label
-            alignmentX = Component.LEFT_ALIGNMENT
+        val statusLabel = SimpleColoredComponent().apply {
+            alignmentX = Component.CENTER_ALIGNMENT
         }
 
         fun createUniformButton(text: String): JButton {
             return JButton(text).apply {
                 alignmentX = Component.CENTER_ALIGNMENT
-                maximumSize = java.awt.Dimension(Int.MAX_VALUE, preferredSize.height)
-            }
+                preferredSize = java.awt.Dimension(200, 32)
+                maximumSize = java.awt.Dimension(200, 32)
+                minimumSize = java.awt.Dimension(200, 32)            }
         }
 
         val installButton = createUniformButton("Install Rojo")
@@ -62,12 +69,34 @@ class RojoToolWindowFactory : ToolWindowFactory {
             val initialized = initService.isProjectInitialized()
             val running = serverService.isRunning()
 
-            statusLabel.text = "Rojo installed: $installed | Initialized: $initialized | Running: $running"
+            // Before refreshing state, clear component to avoid repeated texts
+            statusLabel.clear()
+
+            when {
+                !installed -> {
+                    statusLabel.icon = AllIcons.General.Error
+                    statusLabel.append("Rojo not installed", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
+                }
+                running -> {
+                    statusLabel.icon = AllIcons.Actions.Execute
+                    statusLabel.append("Rojo running", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
+                }
+                initialized -> {
+                    statusLabel.icon = AllIcons.General.Information
+                    statusLabel.append("Rojo ready to run", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
+                }
+                else -> {
+                    statusLabel.icon = AllIcons.General.InspectionsOK
+                    statusLabel.append("Rojo installed. Ready to init project", SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
+                }
+            }
+
+            //statusLabel.text = "Rojo installed: $installed | Initialized: $initialized | Running: $running"
 
             // Enable/disable actions based on current state to avoid invalid flows.
             installButton.isEnabled = !installed
             initButton.text = if (initialized) "Init / Repair Project" else ("Initialize Project")
-            startButton.isEnabled = installed && !running
+            startButton.isEnabled = installed && !running && initialized
             stopButton.isEnabled = running
         }
 
@@ -130,12 +159,21 @@ class RojoToolWindowFactory : ToolWindowFactory {
             refreshUiState()
         }
 
+        val statusWrapper = JPanel(FlowLayout(FlowLayout.CENTER, 0, 0)).apply {
+            isOpaque = false
+            add(statusLabel)
+        }
+
         val buttonPanel = JPanel().apply {
             layout = BoxLayout(this, BoxLayout.Y_AXIS)
-            add(statusLabel)
+            add(statusWrapper)
+            add(Box.createVerticalStrut(10)) // Space between status and first button
             add(installButton)
+            add(Box.createVerticalStrut(6))  // Space between buttons
             add(initButton)
+            add(Box.createVerticalStrut(6))
             add(startButton)
+            add(Box.createVerticalStrut(6))
             add(stopButton)
         }
 
