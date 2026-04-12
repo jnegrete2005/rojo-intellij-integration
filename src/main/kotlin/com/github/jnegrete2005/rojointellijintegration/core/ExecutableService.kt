@@ -2,7 +2,6 @@ package com.github.jnegrete2005.rojointellijintegration.core
 
 import com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsState
 import com.intellij.openapi.components.Service
-import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import java.io.File
 
@@ -13,7 +12,7 @@ class ExecutableService(private val project: Project) {
      * * Helper to grab the current project's settings state.
      */
     private val settingsState: RojoSettingsState
-        get() = project.service<RojoSettingsState>()
+        get() = RojoSettingsState.instance
 
     /**
      * Gets the custom path from settings. Returns null if it's empty.
