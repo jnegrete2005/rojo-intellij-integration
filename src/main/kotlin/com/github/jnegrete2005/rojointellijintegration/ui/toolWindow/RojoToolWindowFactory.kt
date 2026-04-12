@@ -47,6 +47,9 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val contentFactory = ContentFactory.getInstance()
 
         val controlsContent = contentFactory.createContent(mainPanel, "Controls", false)
+        controlsContent.setDisposer {
+            (mainPanel.getClientProperty("rojo.timer") as? Timer)?.stop()
+        }
         val mappingContent = contentFactory.createContent(mappingPanel, "Object Mapping", false)
 
         toolWindow.contentManager.addContent(controlsContent)
@@ -190,18 +193,30 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
         initButton.addActionListener {
             if (!ensureInstalledWithPrompt()) return@addActionListener
-            initService.runRojoInit(consoleView)
+            initService.runRojoInit()
+                .onSuccess {
+                    RojoNotifier.info(project, "Initialize Project", "Rojo project initialized or repaired.")
+                }
+                .onFailure { error ->
+                    RojoNotifier.error(project, "Initialize Project", error.message ?: "Initialization failed.")
+                }
             refreshUiState()
         }
 
         startButton.addActionListener {
             if (!ensureInstalledWithPrompt()) return@addActionListener
-            serverService.startRojoServe(consoleView)
+            val started = serverService.startRojoServe(consoleView)
+            if (started) {
+                RojoNotifier.info(project, "Start Server", "Rojo server started.")
+            } else {
+                RojoNotifier.error(project, "Start Server", "Could not start Rojo server. Check configuration/executable.")
+            }
             refreshUiState()
         }
 
         stopButton.addActionListener {
             serverService.stopRojoServe()
+            RojoNotifier.info(project, "Stop Server", "Rojo server stopped.")
             refreshUiState()
         }
 
@@ -226,9 +241,10 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val topCenteredPanel = JPanel(FlowLayout(FlowLayout.CENTER, 0, 8)).apply { add(buttonPanel) }
 
         val mainPanel = JPanel(BorderLayout()).apply {
-            add(topCenteredPanel, BorderLayout.NORTH)
-            add(consoleView.component, BorderLayout.CENTER)
+            add(topCenteredPanel, BorderLayout.CENTER)
         }
+
+        mainPanel.putClientProperty("rojo.timer", autoRefreshTimer)
 
         refreshUiState()
         autoRefreshTimer.start()
