@@ -28,15 +28,16 @@ class RojoInitService(private val project: Project) {
         return configFile.exists()
     }
 
-    fun runRojoInit(consoleView: ConsoleView) {
+    fun runRojoInit(): Result<Unit> {
         if (project.basePath == null) {
-            consoleView.print("Error: Could not determine the project path.\n", ConsoleViewContentType.ERROR_OUTPUT)
-            return
+            return Result.failure(IllegalStateException("Could not determine the project path."))
+            //consoleView.print("Error: \n", ConsoleViewContentType.ERROR_OUTPUT)
         }
 
-        consoleView.print("Revisando e inicializando estructura de Rojo...\n", ConsoleViewContentType.SYSTEM_OUTPUT)
-
-        val templateService = project.getService(RojoTemplateService::class.java)
-        templateService.applyTemplate("rojo-basic", consoleView)
+        return runCatching {
+            val templateService = project.getService(RojoTemplateService::class.java)
+            templateService.applyTemplate("rojo-basic", null)
+        }
+        //consoleView.print("Revisando e inicializando estructura de Rojo...\n", ConsoleViewContentType.SYSTEM_OUTPUT)
     }
 }
