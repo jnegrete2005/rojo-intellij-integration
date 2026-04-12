@@ -25,12 +25,13 @@
         <toolWindow factoryClass="com.github.jnegrete2005.rojointellijintegration.ui.toolWindow.RojoToolWindowFactory"
                     id="Rojo"
                     anchor="right"
-                    canCloseContents="false"/>
+                    canCloseContents="false"
+                    icon="images/icon-32.png"/>
 
         <!-- ── Rojo status bar widget ── -->
         <statusBarWidgetFactory id="rojoStatusBarWidget" implementation="com.github.jnegrete2005.rojointellijintegration.ui.statusbar.RojoWidgetFactory"/>
 
-        <!-- ── Rojo run configuration type ── -->
+        <!-- ──  run configuration type ── -->
         <!-- Lets users launch `rojo serve` via the standard Run/Debug infrastructure. -->
 
         <!-- ── .luau file-type association ── -->
@@ -56,6 +57,11 @@
             <add-to-group group-id="ToolsMenu" anchor="last"/>
         </action>
     </actions>
+
+    <applicationListeners>
+        <listener class="com.github.jnegrete2005.rojointellijintegration.core.RojoProjectListener"
+                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
+    </applicationListeners>
 
     <extensions defaultExtensionNs="JavaScript">
         <JsonSchema.ProviderFactory implementation="com.github.jnegrete2005.rojointellijintegration.editor.schema.RojoJsonSchemaProviderFactory"/>
