@@ -57,7 +57,10 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
             // Enable/disable actions based on current state to avoid invalid flows.
             installButton.isEnabled = !installed
-            initButton.isEnabled = installed && !initialized
+
+
+            //initButton.isEnabled = installed
+            initButton.text = if (initialized) "Repair / Restore Project" else "Initialize Project"
             startButton.isEnabled = installed && !running
             stopButton.isEnabled = running
         }
