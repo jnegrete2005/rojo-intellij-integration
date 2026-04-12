@@ -28,8 +28,13 @@ class RojoDownloadService(private val project: Project) {
 
         /** Gets the target installation path based on the user's OS. */
         fun getDefaultInstallPath(): String {
-            val userHome = System.getProperty("user.home")
-            return "$userHome/.local/bin/$ROJO_BINARY_NAME"
+            val settingRoute = RojoSettingsState.instance.customExecutablePath
+            if (settingRoute.isEmpty()) {
+                val userHome = System.getProperty("user.home")
+                return "$userHome/.local/bin/$ROJO_BINARY_NAME"
+            }
+
+            return "$settingRoute/$ROJO_BINARY_NAME"
         }
 
         /** Checks if our custom install exists; if not, falls back to the system PATH. */
@@ -66,7 +71,7 @@ class RojoDownloadService(private val project: Project) {
 
                 val isMac = SystemInfo.isMac
                 val isLinux = SystemInfo.isLinux && !SystemInfo.isAarch64
-                val isWindows = SystemInfo.isWindows // Detectamos Windows
+                val isWindows = SystemInfo.isWindows
 
                 val downloadUrl: String
                 val expectedSha256: String

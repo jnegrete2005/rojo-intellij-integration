@@ -1,5 +1,8 @@
 package com.github.jnegrete2005.rojointellijintegration.ui.toolWindow
 
+import com.intellij.openapi.fileChooser.FileChooser
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
+import com.github.jnegrete2005.rojointellijintegration.core.ExecutableService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoDownloadService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoInitService
 import com.github.jnegrete2005.rojointellijintegration.core.RojoProjectParser
@@ -14,6 +17,7 @@ import com.intellij.ui.content.ContentFactory
 import com.github.jnegrete2005.rojointellijintegration.core.RojoServerService
 import com.github.jnegrete2005.rojointellijintegration.ui.utils.RojoNotifier
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.ui.ColoredTreeCellRenderer
 import com.intellij.ui.SimpleColoredComponent
 import com.intellij.ui.SimpleTextAttributes
@@ -32,13 +36,14 @@ class RojoToolWindowFactory : ToolWindowFactory {
         val serverService = project.service<RojoServerService>()
         val initService = project.service<RojoInitService>()
         val downloadManager = project.service<RojoDownloadService>()
+        val executableService = project.service<ExecutableService>()
 
         val consoleView = TextConsoleBuilderFactory.getInstance()
             .createBuilder(project)
             .console
 
         // --- PANEL 1: CONTROLES PRINCIPALES (Tu código original) ---
-        val mainPanel = createMainPanel(project, initService, serverService, downloadManager, consoleView)
+        val mainPanel = createMainPanel(project, initService, executableService, serverService, downloadManager, consoleView)
 
         // --- PANEL 2: MAPEO DE OBJETOS (NUEVO) ---
         val mappingPanel = createMappingPanel(project)
@@ -53,8 +58,6 @@ class RojoToolWindowFactory : ToolWindowFactory {
         toolWindow.contentManager.addContent(mappingContent)
     }
 
-    // --- NUEVO: LÓGICA DE LA PESTAÑA DE MAPEO ---
-    // --- NUEVO: LÓGICA DE LA PESTAÑA DE MAPEO ---
     private fun createMappingPanel(project: Project): JPanel {
         val panel = JPanel(BorderLayout())
         val tree = Tree()
@@ -112,6 +115,7 @@ class RojoToolWindowFactory : ToolWindowFactory {
     private fun createMainPanel(
         project: Project,
         initService: RojoInitService,
+        executableService: ExecutableService,
         serverService: RojoServerService,
         downloadManager: RojoDownloadService,
         consoleView: com.intellij.execution.ui.ConsoleView
@@ -128,6 +132,7 @@ class RojoToolWindowFactory : ToolWindowFactory {
         }
 
         val installButton = createUniformButton("Install Rojo")
+        val selectExecutableButton = createUniformButton("Select Rojo Installation")
         val initButton = createUniformButton("Initialize Project")
         val startButton = createUniformButton("Start Server")
         val stopButton = createUniformButton("Stop Server")
@@ -188,6 +193,39 @@ class RojoToolWindowFactory : ToolWindowFactory {
             refreshUiState()
         }
 
+        selectExecutableButton.addActionListener {
+            // 1. Configure the file picker (only allow selecting single files, no folders)
+            val descriptor = FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor().apply {
+                title = "Select Custom Rojo Executable"
+                description = "Choose the Rojo binary file on your system."
+            }
+
+            // 2. Open the dialog and wait for the user to pick something
+            val selectedFile = FileChooser.chooseFile(descriptor, project, null)
+
+            // 3. If they actually picked a file (and didn't hit cancel)
+            if (selectedFile != null) {
+                val path = selectedFile.path
+
+                // Save it to your backend service
+                executableService.setCustomExecutablePath(path)
+
+                // Optional but helpful: Warn them if the file they picked isn't executable
+                if (!executableService.isValidExecutable(path)) {
+                    Messages.showWarningDialog(
+                        project,
+                        "Path saved, but the file might be missing execute permissions (+x) on Linux. The server might fail to start.",
+                        "Potential Executable Issue"
+                    )
+                } else {
+                    RojoNotifier.info(project, "Rojo Configuration", "Custom executable path saved successfully.")
+                }
+
+                // Refresh the UI so the status label updates
+                refreshUiState()
+            }
+        }
+
         initButton.addActionListener {
             if (!ensureInstalledWithPrompt()) return@addActionListener
             initService.runRojoInit(consoleView)
@@ -215,6 +253,8 @@ class RojoToolWindowFactory : ToolWindowFactory {
             add(statusWrapper)
             add(Box.createVerticalStrut(10))
             add(installButton)
+            add(Box.createVerticalStrut(6))
+            add(selectExecutableButton)
             add(Box.createVerticalStrut(6))
             add(initButton)
             add(Box.createVerticalStrut(6))

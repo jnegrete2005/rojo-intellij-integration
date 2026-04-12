@@ -11,6 +11,7 @@ import java.io.File
 class RojoInitService(private val project: Project) {
 
     fun hasRojoExecutable(): Boolean {
+        val executable = ExecutableService.getResolvedExecutablePath()
         val executablePath = RojoDownloadService.getResolvedExecutablePath()
 
         if (executablePath == "rojo") {
