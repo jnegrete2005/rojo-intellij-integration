@@ -26,7 +26,7 @@ class RojoTreeCellRenderer : ColoredTreeCellRenderer() {
             "ModuleScript" -> AllIcons.Nodes.Library
 
             // Carpetas normales
-            "Folder" -> AllIcons.Nodes.Console
+            "Folder" -> AllIcons.Nodes.Folder
 
             // Un engranaje para servicios (Workspace, ReplicatedStorage, etc.)
             "DataModel", "Workspace", "ReplicatedStorage", "ServerScriptService", "ServerStorage", "StarterPlayer" -> AllIcons.General.GearPlain
@@ -39,7 +39,7 @@ class RojoTreeCellRenderer : ColoredTreeCellRenderer() {
             "ScreenGui", "Frame", "TextLabel", "TextButton" -> AllIcons.FileTypes.UiForm
 
             // Por defecto: Si no sabemos qué es, pero tiene hijos, es carpeta. Si no, desconocido.
-            else -> if (leaf) AllIcons.Nodes.Unknown else AllIcons.Nodes.Folder
+            else -> if (leaf) AllIcons.Nodes.Console else AllIcons.Nodes.Folder
         }
 
         // Formato del Texto
