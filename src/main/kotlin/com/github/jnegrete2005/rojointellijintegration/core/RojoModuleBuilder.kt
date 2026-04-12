@@ -14,7 +14,7 @@ class RojoModuleBuilder : ModuleBuilder() {
     override fun getName(): String = "Rojo (Roblox)"
     override fun getPresentableName(): String = "Rojo (Roblox)"
     override fun getDescription(): String = "Genera un proyecto base de Roblox gestionado por Rojo."
-    override fun getNodeIcon(): Icon = RojoIcons.ProjectIcon
+    override fun getNodeIcon(): Icon = RojoIcons.R
 
     // Le decimos a IntelliJ que use un módulo vacío (ideal para Lua/Roblox)
     override fun getModuleType(): ModuleType<*> {
