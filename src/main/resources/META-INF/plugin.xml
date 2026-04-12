@@ -7,6 +7,9 @@
     <depends>com.intellij.modules.json</depends>
 
     <extensions defaultExtensionNs="com.intellij">
+
+        <projectService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.core.RojoTemplateService"/>
+        <projectService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.core.RojoInitService"/>
         <fileType name="PLAIN_TEXT" extensions="luau"/>
 
         <applicationService serviceImplementation="com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsState" />
