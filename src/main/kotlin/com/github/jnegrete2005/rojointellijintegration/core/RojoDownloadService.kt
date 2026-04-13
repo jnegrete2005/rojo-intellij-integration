@@ -32,30 +32,21 @@ class RojoDownloadService(private val project: Project) {
             return "$userHome/.local/bin/$ROJO_BINARY_NAME"
         }
 
-        /** Checks if our custom install exists; if not, falls back to the system PATH. */
+        /** Uses configured executable path when present; otherwise falls back to the default install path. */
+        fun getConfiguredInstallPathOrDefault(): String {
+            val configuredPath = RojoSettingsState.instance.customExecutablePath.trim()
+            return configuredPath.ifBlank { getDefaultInstallPath() }
+        }
+
+        /** Resolves the executable path from settings/default without diverging from install target. */
         fun getResolvedExecutablePath(): String {
-            // 1. Leemos el "Disco Duro" de los ajustes
-            val settings = RojoSettingsState.instance
-
-            // 2. Si el usuario NO quiere la autodescarga y ha puesto una ruta válida, usamos la suya
-            if (!settings.useAutoDownload && settings.customExecutablePath.isNotBlank()) {
-                return settings.customExecutablePath
-            }
-
-            // 3. Si la autodescarga está activada, usamos la ruta por defecto donde tu plugin instala Rojo
-            val defaultPath = getDefaultInstallPath()
-            if (File(defaultPath).exists()) {
-                return defaultPath
-            }
-
-            // 4. Último recurso: intentar usar el PATH global del sistema (Windows/Mac)
-            return "rojo"
+            return getConfiguredInstallPathOrDefault()
         }
 
         /** Comprueba si el ejecutable de Rojo realmente existe y está listo para usarse */
         fun hasRojoExecutable(): Boolean {
             val path = getResolvedExecutablePath()
-            return path == "rojo" || File(path).exists()
+            return File(path).exists()
         }
     }
 
@@ -70,7 +61,7 @@ class RojoDownloadService(private val project: Project) {
 
                 val downloadUrl: String
                 val expectedSha256: String
-                val installPath = getDefaultInstallPath()
+                val installPath = getConfiguredInstallPathOrDefault()
 
                 when {
                     isMac -> {
