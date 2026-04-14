@@ -25,6 +25,8 @@ import java.awt.FlowLayout
 import javax.swing.*
 import javax.swing.tree.DefaultMutableTreeNode
 import javax.swing.tree.DefaultTreeModel
+import com.github.jnegrete2005.rojointellijintegration.settings.RojoSettingsState
+import com.github.jnegrete2005.rojointellijintegration.ui.dialogs.RojoInstallPathDialog
 
 class RojoToolWindowFactory : ToolWindowFactory {
 
@@ -169,6 +171,19 @@ class RojoToolWindowFactory : ToolWindowFactory {
 
         val autoRefreshTimer = Timer(1500) { refreshUiState() }
 
+        fun startInstallFlow(notificationMessage: String) {
+            val dialog = RojoInstallPathDialog(project, RojoSettingsState.instance.customExecutablePath)
+            if (!dialog.showAndGet()) {
+                RojoNotifier.info(project, "Install Rojo", "Installation cancelled by user.")
+                return
+            }
+            val selectedPath = dialog.getSelectedPath()
+            RojoSettingsState.instance.customExecutablePath = selectedPath
+            downloadManager.installRojo(consoleView)
+            RojoNotifier.info(project, "Install Rojo", notificationMessage)
+            refreshUiState()
+        }
+
         fun ensureInstalledWithPrompt(): Boolean {
             if (initService.hasRojoExecutable()) return true
             val result = Messages.showYesNoDialog(
@@ -179,16 +194,12 @@ class RojoToolWindowFactory : ToolWindowFactory {
                 RojoNotifier.info(project, "Install Rojo", "Installation cancelled by user.")
                 return false
             }
-            downloadManager.installRojo(consoleView)
-            RojoNotifier.info(project, "Install Rojo", "Installation started. Try again when it finishes.")
-            refreshUiState()
+            startInstallFlow("Installation started. Try again when it finishes.")
             return false
         }
 
         installButton.addActionListener {
-            downloadManager.installRojo(consoleView)
-            RojoNotifier.info(project, "Install Rojo", "Installation started.")
-            refreshUiState()
+            startInstallFlow("Installation started.")
         }
 
         initButton.addActionListener {
